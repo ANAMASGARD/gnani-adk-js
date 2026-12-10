@@ -23,5 +23,6 @@ This independent server-side TypeScript package connects Gnani inference to Goog
 - [x] CI configuration, runnable examples, packaging and release preparation.
 - [ ] Large-file presigned batch job creation: implemented, HTTP 404 for the official direct request and the adapter with the same accepted credential. PUT and auth isolation tested offline.
 - [x] Published gnani-adk 0.1.0 to public npm and verified fresh registry installs and live ADK execution.
+- [x] Published the shorter README in gnani-adk 0.1.1. Verified the public `latest` tag, README, tarball and a clean npm install with Google ADK 2.5.0.
 
 See [validation](docs/validation.md) for versions, evidence and limits. The ordinary URL and multipart batch flows both completed live. Prisma does not document interim transcript hypotheses. Browser voice was verified with a recorded virtual microphone, not physical hardware. An authorized maintainer must follow the [release procedure](docs/release.md).

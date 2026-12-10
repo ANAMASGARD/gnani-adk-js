@@ -46,13 +46,21 @@ One sequential two-turn run produced the observations below, in milliseconds. Th
 ## Reproduction
 
 - Offline: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`.
-- Distribution: `npm run build`, `npm pack --dry-run`, `npm pack`, then `npm run test:compat -- <manager> gnani-adk-0.1.0.tgz`. Use `--live` after the tarball argument for real inference.
+- Distribution: `npm run build`, `npm pack --dry-run`, `npm pack`, then `npm run test:compat -- <manager> gnani-adk-0.1.1.tgz`. Use `--live` after the tarball argument for real inference.
 - All live services: `npm run test:e2e:live` after building, with FFmpeg and a server-side Gnani key. The live tests are intentionally excluded from PR runs.
 - CLI: `npx adk run examples/chat-agent/agent.ts --session-service-uri memory://`. Web: `npm run web -- examples --session-service-uri memory://`. Keep unrelated service credentials out of the CLI environment.
 
 The development lockfile audited with zero reported vulnerabilities. Catalog membership was checked against documentation; this exercise did not synthesize every voice, language or audio format.
 
-## Public npm release
+## Public npm releases
+
+### 0.1.1
+
+The [public registry](https://registry.npmjs.org/gnani-adk/0.1.1) served `gnani-adk@0.1.1` under the `latest` tag. The registry README matched the shorter GitHub README, including the install command. The 52,308-byte tarball matched the tested archive and its registry SHA-512 digest. Every file under `dist/`, including the TypeScript declarations, was byte-for-byte identical to 0.1.0.
+
+An anonymous npm install in an empty project with an empty cache resolved the public tarball alongside Google ADK 2.5.0. Separate npm, Yarn, pnpm, Bun and Deno projects resolved the TypeScript declarations and passed live streaming Evon chat and Timbre-to-Prisma speech round trips over REST and streaming transports. The Deno test used a temporary dependency-age cutoff one second after publication so it could install the new release immediately.
+
+### 0.1.0
 
 The [public registry](https://registry.npmjs.org/gnani-adk/0.1.0) served `gnani-adk@0.1.0` under the `latest` tag. Its 54,726-byte tarball matched the tested release byte for byte and passed the registry SHA-512 integrity check. An unauthenticated npm install in an empty project with an empty cache resolved the canonical registry tarball and installed Google ADK 2.5.0.
 
