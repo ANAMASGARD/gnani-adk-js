@@ -7,16 +7,10 @@ import {
 } from "@google/adk";
 import { z } from "zod";
 import { Gnani } from "gnani-adk";
-import { setTimeout as delay } from "node:timers/promises";
-// Live suites share the documented one-request-per-second limit.
-let lastRequest = 0;
+import { pacedFetch } from "./live-fetch.mjs";
 const model = new Gnani("evon-v3.5", {
   reasoningEffort: "none",
-  fetch: async (url, init) => {
-    await delay(Math.max(0, lastRequest + 1250 - Date.now()));
-    lastRequest = Date.now();
-    return fetch(url, init);
-  },
+  fetch: pacedFetch,
 });
 const appName = "live",
   userId = "local";

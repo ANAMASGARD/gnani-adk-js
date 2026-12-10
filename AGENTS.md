@@ -8,7 +8,7 @@ Never commit credentials, recordings or signed storage URLs. Load GNANI_API_KEY 
 
 - [x] Audit initialization, Gnani documentation MCP and ADK 2.5.0 public interfaces.
 - [x] Evon v3.5, shared configuration, streaming, tools and structured output.
-- [ ] Prisma v2.5 and v3.0 REST, WebSocket and batch.
+- [x] Prisma v2.5 and v3.0 REST, WebSocket and batch.
 - [ ] Timbre v2.5 and v3.0 REST, SSE and WebSocket.
 - [ ] ADK speech tools and real-time voice sessions.
 - [ ] Unit, integration, real inference and ADK end-to-end checks.
@@ -19,3 +19,5 @@ Never commit credentials, recordings or signed storage URLs. Load GNANI_API_KEY 
 Every milestone needs type checking, formatting, a build and the applicable offline and live tests. Update the README and this checklist when support changes. Keep the package private until publication is authorized.
 
 Evon passed the offline runner test and live streaming tool, follow-up and schema tests. API errors expose HTTP status and Retry-After. Text generation never replays a request. Bind a model instance explicitly. Prisma, Timbre and live voice follow in separate PRs.
+
+Prisma REST, WebSocket and batch returned recognizable English transcripts for both models, including v2.5 public-URL input and v3.0 multipart upload. The documented presigned job endpoint returned HTTP 404; its upload contract and credential isolation are covered offline. Prisma documents finalized transcripts and speech-start events, not interim hypotheses. Do not fabricate partial transcripts.
