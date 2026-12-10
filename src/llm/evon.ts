@@ -49,7 +49,7 @@ export interface EvonOptions extends GnaniOptions {
 }
 
 export class Gnani extends BaseLlm {
-  static override readonly supportedModels = [/evon-v3\.5/];
+  static override readonly supportedModels = [/^evon-v3\.5$/];
   readonly #options: EvonOptions;
   constructor(
     model: "evon-v3.5" | { model: string } = "evon-v3.5",
@@ -82,7 +82,10 @@ export class Gnani extends BaseLlm {
           "content-type": "application/json",
         },
         body: JSON.stringify(body),
-        signal: abortSignal,
+        signal:
+          req.config?.abortSignal && abortSignal
+            ? AbortSignal.any([req.config.abortSignal, abortSignal])
+            : (req.config?.abortSignal ?? abortSignal),
       },
     );
     let text = "",
@@ -147,14 +150,13 @@ export class Gnani extends BaseLlm {
     if (thought) parts.push({ thought: true, text: thought });
     if (text) parts.push({ text });
     for (const { id, name, args } of calls.values()) {
-      if (!name || !id) throw new Error("Incomplete Evon tool call.");
+      if (!name || !id || !args.trim())
+        throw new Error("Incomplete Evon tool call.");
       parts.push({
         functionCall: {
           id,
           name,
-          args: z
-            .record(z.string(), z.unknown())
-            .parse(JSON.parse(args || "{}")),
+          args: z.record(z.string(), z.unknown()).parse(JSON.parse(args)),
         },
       });
     }

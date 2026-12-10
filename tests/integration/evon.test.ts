@@ -3,6 +3,31 @@ import { FunctionTool, InMemoryRunner, LlmAgent } from "@google/adk";
 import { Gnani } from "../../src/index.js";
 import { z } from "zod";
 
+it("requires an explicit argument object before returning a tool call", async () => {
+  const model = new Gnani("evon-v3.5", {
+    apiKey: "explicit-test-key",
+    fetch: async () =>
+      Response.json({
+        choices: [
+          {
+            message: { tool_calls: [{ id: "one", function: { name: "run" } }] },
+            finish_reason: "tool_calls",
+          },
+        ],
+      }),
+  });
+  expect(JSON.stringify(model)).not.toContain("explicit-test-key");
+  await expect(
+    model
+      .generateContentAsync({
+        contents: [],
+        toolsDict: {},
+        liveConnectConfig: {},
+      })
+      .next(),
+  ).rejects.toThrow("Incomplete Evon tool call");
+});
+
 it("preserves an ADK tool call, result and system instruction across requests", async () => {
   let round = 0;
   const model = new Gnani("evon-v3.5", {
