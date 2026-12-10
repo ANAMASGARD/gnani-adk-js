@@ -44,7 +44,7 @@
     "voice-agents"
   ],
   "peerDependencies": {
-    "@google/adk": "^2.5.0"
+    "@google/adk": "2.5.0"
   },
   "devDependencies": {
     "@google/adk": "2.5.0",
@@ -65,5 +65,10 @@
       "require": "./dist/index.cjs"
     },
     "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@google/genai": "^2.32.0",
+    "eventsource-parser": "^4.1.3",
+    "zod": "^4.6.7"
   }
 }
