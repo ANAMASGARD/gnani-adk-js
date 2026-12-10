@@ -95,7 +95,7 @@ for await (const chunk of await tts.stream("Hello!", {
 }
 ```
 
-The exported `voices` catalog has 42 v2.5 voices and 34 v3.0 voices. v3.0 also accepts inline audio tags. Use `tts.connect(signal)` for a reusable WebSocket. Send complete phrases of up to 2,048 characters with `socket.synthesize(text, options)` and drain each audio stream before sending the next phrase. Close the socket in a finally block. See [all three synthesis transports](scripts/live-timbre.mjs) and [an ADK agent using both speech tools](scripts/live-speech-tools.mjs). The synthesis tool saves WAV audio as a versioned session artifact.
+The exported `voices` catalog has 42 v2.5 voices and 34 v3.0 voices. All v2.5 voices speak the ten supported languages. Use [Gnani’s per-voice language recommendations](https://docs.gnani.ai/api/TTS/available-voices#timbre-v2-5-voices) to select a voice for a particular language. v3.0 also accepts inline audio tags. Use `tts.connect(signal)` for a reusable WebSocket. Send complete phrases of up to 2,048 characters with `socket.synthesize(text, options)` and drain each audio stream before sending the next phrase. Close the socket in a finally block. See [all three synthesis transports](scripts/live-timbre.mjs) and [an ADK agent using both speech tools](scripts/live-speech-tools.mjs). The synthesis tool saves WAV audio as a versioned session artifact.
 
 ## Live voice
 

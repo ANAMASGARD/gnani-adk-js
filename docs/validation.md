@@ -14,6 +14,10 @@ Tests used the published `@google/adk@2.5.0`, matching devtools, `gnani-ai@0.2.2
 | ADK live runner      | Two recorded voice turns per generation, including a tool invocation and a follow-up answered from history. A separate live test interrupted audio output, rejected stale playback and completed a new turn in the same session. |
 | ADK CLI and web      | CLI replay and Chrome web chat produced real Evon answers. Chrome's call button streamed an official recording via a virtual microphone and received reply PCM. A physical microphone/speaker pair was not tested.               |
 
+## Presigned batch investigation
+
+Using the same credential and host, listing ordinary jobs returned HTTP 200. The unmodified JSON example from [Gnani’s create-job documentation](https://docs.gnani.ai/api/STTBatch/Create_Job#presigned-upload-large-files) returned HTTP 404 with `Not Found` before it issued an upload URL. The adapter sent the same method, path, authentication, content type and JSON and also received HTTP 404. There is no verified alternate path or client-side fix. Use the ordinary multipart route for small files or a downloadable HTTPS URL for larger recordings. The adapter does not automatically create another job after failure.
+
 ## Clean packed consumers
 
 Each consumer installed a local npm tarball in an empty directory, resolved both TypeScript declaration entry points under NodeNext and ran an ADK agent in streaming mode. Live checks included Evon chat, a REST Timbre-to-Prisma round trip and a Timbre SSE-to-Prisma WebSocket round trip. Node consumers also loaded the CommonJS entry point. A separate clean npm consumer used CommonJS for both ADK and this library and passed the same offline and live runner and speech checks.
