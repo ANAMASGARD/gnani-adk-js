@@ -1,6 +1,6 @@
 {
   "name": "gnani-adk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Gnani AI provider for Google Agent Development Kit",
   "type": "module",
   "author": "Gaurav Chaudhary",

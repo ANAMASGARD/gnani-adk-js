@@ -136,7 +136,7 @@ npm test
 npm run build
 npm pack --dry-run
 npm pack
-npm run test:compat -- npm gnani-adk-0.1.0.tgz
+npm run test:compat -- npm gnani-adk-0.1.1.tgz
 ```
 
 Replace the manager with `yarn`, `pnpm`, `bun` or `deno` to exercise its clean consumer. Add `--live` to exercise actual chat, REST speech and speech streaming. The pnpm fixture disables optional transitive install scripts. The Deno fixture serves the tarball from an isolated loopback registry. Set a server-side key and install FFmpeg before running `npm run test:e2e:live`. These sequential checks make billable calls. Ordinary tests and PR CI require no credentials.
