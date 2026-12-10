@@ -50,13 +50,15 @@ export interface EvonOptions extends GnaniOptions {
 
 export class Gnani extends BaseLlm {
   static override readonly supportedModels = [/evon-v3\.5/];
+  readonly #options: EvonOptions;
   constructor(
     model: "evon-v3.5" | { model: string } = "evon-v3.5",
-    readonly options: EvonOptions = {},
+    options: EvonOptions = {},
   ) {
     const name = typeof model === "string" ? model : model.model;
     if (name !== "evon-v3.5") throw new Error("Unsupported Evon model.");
     super({ model: name });
+    this.#options = options;
   }
 
   async *generateContentAsync(
@@ -64,12 +66,12 @@ export class Gnani extends BaseLlm {
     stream = false,
     abortSignal?: AbortSignal,
   ): AsyncGenerator<LlmResponse, void> {
-    const config = settings(this.options);
+    const config = settings(this.#options);
     const body = {
       ...chatRequest(req),
       stream,
       stream_options: stream ? { include_usage: true } : undefined,
-      reasoning_effort: this.options.reasoningEffort,
+      reasoning_effort: this.#options.reasoningEffort,
     };
     const response = await config.request(
       config.baseURL + "/v1/chat/completions",
