@@ -11,8 +11,11 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "isolatedModules": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "gnani-adk": ["./src/index.ts"]
+    }
   },
-  "include": ["src", "tests", "tsdown.config.ts"],
+  "include": ["src", "tests", "tsdown.config.ts", "examples"],
   "exclude": ["node_modules", "dist"]
 }

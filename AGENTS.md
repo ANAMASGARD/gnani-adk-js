@@ -1,28 +1,27 @@
 # Gnani for Google ADK
 
-This independent server-side TypeScript package connects Gnani inference to Google's ADK. ADK owns agent execution, history and function calls. Use npm, tsdown, Vitest and Prettier. Keep the root exports small and test through public ADK interfaces. Preserve ESM and CommonJS consumers. Add a dependency only when it replaces substantial protocol code.
+This independent server-side TypeScript package connects Gnani inference to Google's ADK 2.5.0. The ADK runner owns session persistence, function execution and tool results. GnaniVoice implements the public live connection interface. Keep SDK-specific conversion here and reuse the published gnani-ai speech protocols. Use the package root for public exports. Ship ESM and CommonJS with their respective declarations. Use npm, tsdown, Vitest, Oxlint and Prettier. Maintain one development lockfile.
 
-Never commit credentials, recordings or signed storage URLs. Load GNANI_API_KEY on the server and keep auth scoped to the configured API origin. Do not replay billable mutations. Use abort signals and bounded live tests. Keep live tests opt-in, run offline checks on every change, and record upstream failures separately from passing checks.
+## Engineering rules
 
-## Progress
+- Keep changes small and typed. Add dependencies only for a verified protocol or tooling need. Test through public interfaces. Do not patch installed dependencies.
+- Read Gnani's documentation and the installed ADK interfaces before changing wire fields, model IDs, capabilities or timing assumptions. Do not expose an unverified transport as supported.
+- Keep credentials, signed storage URLs and recordings out of logs and commits. Scope authentication to the configured API origin. Only uncredentialed offline checks run for pull requests. Pace live checks and never automatically replay billable mutations.
+- Close sockets and queues on cancellation. Never synthesize thoughts or tool arguments. Let the application choose session artifact names. Keep speech bytes out of the LLM's text context.
+- When changing behavior, update the relevant tests, README and validation record. Run formatting, lint, type checks, the offline suite and a production build. For release changes, test actual tarball consumers using npm, Yarn, pnpm, Bun and Deno. Separate upstream blockers from local failures.
 
-- [x] Audit initialization, Gnani documentation MCP and ADK 2.5.0 public interfaces.
-- [x] Evon v3.5, shared configuration, streaming, tools and structured output.
-- [x] Prisma v2.5 and v3.0 REST, WebSocket and batch.
-- [x] Timbre v2.5 and v3.0 REST, SSE and WebSocket.
-- [x] ADK speech tools and real-time voice sessions.
-- [ ] Unit, integration, real inference and ADK end-to-end checks.
-- [ ] Packed consumers: npm, Yarn, pnpm, Bun and Deno.
-- [ ] Examples, documentation, CI and package release preparation.
-- [ ] npm release verification (requires authorized publication).
+## Verified progress
 
-Every milestone needs type checking, formatting, a build and the applicable offline and live tests. Update the README and this checklist when support changes. Keep the package private until publication is authorized.
+- [x] Initialization audit, Gnani documentation MCP and ADK interface verification.
+- [x] Shared configuration, origin-scoped authentication, timeout, cancellation and bounded retries for throttled reads.
+- [x] Evon v3.5 REST, streaming, ADK function calls and structured output.
+- [x] Prisma v2.5 and v3.0 REST, WebSocket and batch transcription.
+- [x] Timbre v2.5 and v3.0 REST, SSE and WebSocket synthesis.
+- [x] ADK speech tools, audio artifacts, native live voice, interruption and multi-turn recall.
+- [x] Unit tests, offline transport and runner integration, live provider and ADK end-to-end tests.
+- [x] npm, Yarn, pnpm, Bun and Deno packed-consumer installation, declarations, imports and live execution.
+- [x] CI configuration, runnable examples, packaging and release preparation.
+- [ ] Large-file presigned batch job creation: implemented, HTTP 404 for the official direct request and the adapter with the same accepted credential. PUT and auth isolation tested offline.
+- [ ] Public npm release and installation verification: awaiting explicit authorization.
 
-Evon passed the offline runner test and live streaming tool, follow-up and schema tests. API errors expose HTTP status and Retry-After. Text generation never replays a request. Bind a model instance explicitly. Prisma, Timbre and live voice follow in separate PRs.
-
-Prisma REST, WebSocket and batch returned recognizable English transcripts for both models, including v2.5 public-URL input and v3.0 multipart upload. The documented presigned job endpoint returned HTTP 404; its upload contract and credential isolation are covered offline. Prisma documents finalized transcripts and speech-start events, not interim hypotheses. Do not fabricate partial transcripts.
-
-Both Timbre generations returned decodable, audible samples over REST, SSE and WebSocket. The checked catalog has 42 v2.5 and 34 v3.0 voices. The live ADK tool test read a session audio artifact, transcribed it, answered and saved the synthesized reply as a versioned WAV artifact.
-
-ADK 2.5.0 calls BaseLlm.connect from Runner.runLive and passes tool results back to the connection. Use GnaniVoice for this cascade. Recorded two-turn tests passed for both speech generations, with actual ADK tool execution and conversation recall. The CLI and the Chrome web UI completed text turns; the web call button transmitted a virtual microphone recording and received reply PCM. Physical audio devices were not used.
-Live interruption during audio output passed: the same runner session resumed, answered the replacement turn, and emitted no stale audio after acknowledgement.
+See [validation](docs/validation.md) for versions, evidence and limits. The ordinary URL and multipart batch flows both completed live. Prisma does not document interim transcript hypotheses. Browser voice was verified with a recorded virtual microphone, not physical hardware. Keep the package private until an authorized maintainer follows the [release procedure](docs/release.md).

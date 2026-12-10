@@ -1,56 +1,128 @@
 # gnani-adk
 
-An independent Gnani AI integration for Google ADK on the server. This development version supports Evon v3.5 chat, streaming, ADK function calls and structured output. Use Node 24.11+ for development and ADK 2.5.0. The package is private pending release.
+Use Gnani Evon, Prisma and Timbre in server-side [Google ADK](https://github.com/google/adk-js) agents. This independent integration targets `@google/adk@2.5.0`. ADK executes tools and owns session history. The [Gnani speech SDK](https://github.com/ANAMASGARD/gnani-ai-sdk) handles speech protocols. No Google or Gemini key is needed.
 
-Set `GNANI_API_KEY` in the server environment. No Google API key is required. Pass `new Gnani("evon-v3.5", { apiKey, baseURL, timeoutMs, reasoningEffort })` to override defaults. Only supply a trusted API endpoint.
+| Model                | REST                     | SSE                      | WebSocket         | Batch                    |
+| -------------------- | ------------------------ | ------------------------ | ----------------- | ------------------------ |
+| Evon v3.5            | Chat, tools, JSON schema | Streaming chat and tools | —                 | —                        |
+| Prisma v2.5 and v3.0 | Transcription            | —                        | PCM transcription | Multipart and public URL |
+| Timbre v2.5 and v3.0 | Audio                    | Streaming audio          | Phrase synthesis  | —                        |
+
+All 14 model and transport combinations have been exercised live. The additional large-file **presigned upload** endpoint returned HTTP 404 at job creation. Use multipart uploads or public URLs for batch work. Prisma documents finalized transcripts and speech-start events; interim word hypotheses are unavailable. See [validation results](docs/validation.md) and [Gnani's API documentation](https://docs.gnani.ai/llms.txt).
+
+## Installation
+
+The package is private and unpublished. Today, build this checkout with `npm ci && npm pack` and install the tarball with ADK 2.5.0. After publication the registry commands will be:
+
+```sh
+npm install gnani-adk @google/adk@2.5.0
+yarn add gnani-adk @google/adk@2.5.0
+pnpm add gnani-adk @google/adk@2.5.0
+bun add gnani-adk @google/adk@2.5.0
+deno add npm:gnani-adk npm:@google/adk@2.5.0
+```
+
+Set `GNANI_API_KEY` on the server. Alternatively pass `apiKey` in the constructor options. The default host is `https://api.vachana.ai`. Only override `baseURL` with an endpoint you trust. HTTP requests accept cancellation and default to a 60-second timeout. Throttled GETs may retry within that deadline. Inference and job submissions are never automatically replayed.
+
+## Text agents
 
 ```ts
-import { InMemoryRunner, LlmAgent } from "@google/adk";
+import { InMemoryRunner, LlmAgent, StreamingMode } from "@google/adk";
 import { Gnani } from "gnani-adk";
-const agent = new LlmAgent({ name: "assistant", model: new Gnani("evon-v3.5"), instruction: "Reply in English." });
+
+const agent = new LlmAgent({
+  name: "assistant",
+  model: new Gnani("evon-v3.5", { reasoningEffort: "none" }),
+  instruction: "Reply in English.",
+});
 const runner = new InMemoryRunner({ agent });
-for await (const event of runner.runEphemeral({ userId: "local", newMessage: { role: "user", parts: [{ text: "Hello!" }] } })) {
-  for (const part of event.content?.parts ?? []) if (!part.thought && part.text) console.log(part.text);
+for await (const event of runner.runEphemeral({
+  userId: "local",
+  newMessage: { role: "user", parts: [{ text: "Hello!" }] },
+  runConfig: { streamingMode: StreamingMode.SSE },
+})) {
+  if (event.partial) {
+    for (const part of event.content?.parts ?? []) {
+      if (part.text && !part.thought) process.stdout.write(part.text);
+    }
+  }
 }
 ```
 
-Run `npm ci`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run build`. After building, run `node scripts/live-evon.mjs` to exercise a real streaming tool call, session history and schema-constrained output. The script makes billable requests. See [the CLI example](examples/chat-agent/agent.ts), [Gnani's API](https://docs.gnani.ai/api/LLM/overview) and [Google ADK](https://github.com/google/adk-js).
+The last event contains the assembled answer. Print incremental events or the final answer once. See the runnable [function tool](examples/tool-calling/agent.ts) and [structured output](examples/structured-output/agent.ts) agents. [The live test](scripts/live-evon.mjs) checks that ADK actually executes the function, sends its result to Evon, retains context and obtains valid JSON.
 
-[Apache-2.0](LICENSE).
-
-## Prisma speech recognition
-
-Both Prisma models accept WAV, MP3, OGG, FLAC, AAC and M4A recordings of up to 30 seconds over REST. Supply a Blob or File with its audio MIME type. For longer recordings use batch. The server checks the duration. Select an explicit locale for v2.5 or use indic-auto with v3.0.
+## Speech recognition
 
 ```ts
+import { readFile } from "node:fs/promises";
 import { Prisma, transcriptionTool } from "gnani-adk";
+
 const prisma = new Prisma();
-const options = { model: "prisma-v3.0", options: { language_code: "indic-auto" } } as const;
-const transcript = await prisma.transcribe(audioBlob, options);
+const options = {
+  model: "prisma-v3.0",
+  options: { language_code: "indic-auto" },
+} as const;
+const audio = new Blob([await readFile("recording.wav")], {
+  type: "audio/wav",
+});
+const { text, language } = await prisma.transcribe(audio, options);
+console.log(text, language);
 const tool = transcriptionTool(prisma, "current-recording.wav", options);
 ```
 
-Register the tool on an ADK agent after saving audio under that artifact name in its session. Only the transcript and metadata reach the model. Prisma's WebSocket accepts paced mono PCM16 audio, returns transcript events, and supports explicit commit and settings updates. The [working example](scripts/live-prisma.mjs) covers both WebSocket generations and URL and file batch jobs from creation to transcript download. The batch client also exposes list, get, cancel and presigned upload. Poll waits are bounded and accept an abort signal.
+REST accepts WAV, MP3, OGG, FLAC, AAC and M4A files of up to 30 seconds. Pass a locale for v2.5. Register the tool on an ADK agent after saving audio under the chosen session artifact name. Only text and metadata enter the model context.
 
-The documented large-file presigned job endpoint returned HTTP 404 during live verification. Both ordinary batch input methods completed. Use one of those while presigned job creation is unavailable.
+For streaming, open `prisma.connect({model, sampleRate, options, abortSignal})`, send mono PCM16 with `await session.sendAudio(bytes)`, then `await session.commit()`. Read `session.events` for finalized text and close the session in a finally block. Use `session.updateSettings()` for documented mid-session updates. For batch, use `prisma.batch.create()`, `start()`, `wait()`, `files()` and `transcript()`. Listing, cancellation and signed uploads are also exposed. [The recorded-audio example](scripts/live-prisma.mjs) demonstrates both transports and both model generations.
 
-## Timbre speech synthesis
+## Speech synthesis
 
 ```ts
+import { writeFile } from "node:fs/promises";
 import { Timbre } from "gnani-adk";
+
 const tts = new Timbre();
-const options = { model: "timbre-v3.0", voice: "Arko", language: "en-IN" } as const;
-const wav = await tts.synthesize("Hello!", options);
-const audio = await tts.stream("Hello!", { ...options, outputFormat: "pcm" });
-for await (const chunk of audio) await playPCM(chunk); // application playback
+const options = {
+  model: "timbre-v3.0",
+  voice: "Arko",
+  language: "en-IN",
+} as const;
+await writeFile("hello.wav", await tts.synthesize("Hello!", options));
+for await (const chunk of await tts.stream("Hello!", {
+  ...options,
+  outputFormat: "pcm",
+})) {
+  console.log("Received PCM samples:", chunk.byteLength / 2);
+}
 ```
 
-Use `await tts.connect(signal)` for a reusable WebSocket. Send a complete phrase with `socket.synthesize(text, options)`, drain its audio stream, then send the next phrase. Close the socket in a finally block. Each request accepts up to 2,048 characters. The exported `voices` catalog is grouped by model. See the [REST, SSE and WebSocket example](scripts/live-timbre.mjs) and [runnable ADK speech tool example](scripts/live-speech-tools.mjs).
+The exported `voices` catalog has 42 v2.5 voices and 34 v3.0 voices. All v2.5 voices speak the ten supported languages. Use [Gnani’s per-voice language recommendations](https://docs.gnani.ai/api/TTS/available-voices#timbre-v2-5-voices) to select a voice for a particular language. v3.0 also accepts inline audio tags. Use `tts.connect(signal)` for a reusable WebSocket. Send complete phrases of up to 2,048 characters with `socket.synthesize(text, options)` and drain each audio stream before sending the next phrase. Close the socket in a finally block. See [all three synthesis transports](scripts/live-timbre.mjs) and [an ADK agent using both speech tools](scripts/live-speech-tools.mjs). The synthesis tool saves WAV audio as a versioned session artifact.
 
-## Live ADK voice
+## Live voice
 
-Use `new GnaniVoice({transcription: {model: "prisma-v3.0"}, speech: {model: "timbre-v3.0"}, reasoningEffort: "none"})` as the model on a normal LlmAgent. Pass a LiveRequestQueue to Runner.runLive(). Send base64 mono PCM16 with `queue.sendRealtime({mimeType: "audio/pcm;rate=16000", data})`. Send chunks at capture speed. Use `sendActivityEnd()` for an explicit commit, `sendActivityStart()` for interruption, and `close()` to release the connection. On interruption, discard pending playback. Output events carry PCM in inlineData. Finalized transcripts start turns; ADK executes registered tools and stores the conversation. The voice model keeps a per-connection view of that conversation for Evon.
+[The voice agent](examples/voice-agent/agent.ts) uses `GnaniVoice` with ADK's native `Runner.runLive()`. A user turn goes through Prisma, Evon and ADK tools, then Timbre streams the spoken answer. Pass a `LiveRequestQueue` to the runner. Send base64 mono PCM16 at capture speed with `queue.sendRealtime({mimeType: "audio/pcm;rate=16000", data})`. Use `sendActivityEnd()` for explicit commit, `sendActivityStart()` for interruption, and `close()` on teardown. Discard queued playback when the runner reports an interruption. Reply events carry PCM in `inlineData`. The model has no native speech modality or server-side session resumption.
 
-Run `node scripts/live-voice.mjs` for a recorded two-turn voice and tool example on each model generation. Run `node scripts/live-interrupt.mjs` to interrupt playback and verify the next turn. For interactive use, build and run `npm run web -- examples --session-service-uri memory://`, select voice-agent and use the call button. Keep the development server on localhost.
+Run [the recorded two-turn example](scripts/live-voice.mjs) without a microphone. To try the browser UI, run `npm run build && npm run web -- examples --session-service-uri memory://`, select **voice-agent** and press the call button. For CLI text chat use `npx adk run examples/chat-agent/agent.ts --session-service-uri memory://`. Use an isolated shell environment containing the Gnani credential.
 
-When cancelling a run, close its live request queue as well as stopping playback; this wakes the ADK send loop even if the microphone is silent.
+## Development
+
+Use Node 24.11+ or 26 for development. The tested Node consumer baseline is 22.18.0. Keep one npm lockfile.
+
+```sh
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm pack --dry-run
+npm pack
+npm run test:compat -- npm gnani-adk-0.1.0.tgz
+```
+
+Replace the manager with `yarn`, `pnpm`, `bun` or `deno` to exercise its clean consumer. Add `--live` to exercise actual chat, REST speech and speech streaming. The pnpm fixture disables optional transitive install scripts. The Deno fixture serves the tarball from an isolated loopback registry. Set a server-side key and install FFmpeg before running `npm run test:e2e:live`. These sequential checks make billable calls. Ordinary tests and PR CI require no credentials.
+
+## Release
+
+On explicit authorization, review [the release steps](docs/release.md). No push, PR or tag publishes the package automatically.
+
+[Apache-2.0](LICENSE).
