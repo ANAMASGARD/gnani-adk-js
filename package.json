@@ -23,7 +23,6 @@
     "dist",
     "CHANGELOG.md"
   ],
-  "private": true,
   "scripts": {
     "build": "tsdown",
     "build:watch": "tsdown --watch",
