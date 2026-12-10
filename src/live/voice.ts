@@ -228,7 +228,7 @@ export class GnaniVoice extends Gnani {
         try {
           while (!lifetime.signal.aborted) {
             const { value, done } = await reader.read();
-            if (done || lifetime.signal.aborted) return;
+            if (done || lifetime.signal.aborted) break;
             if ("partial" in value) {
               yield {
                 inputTranscription: { text: value.partial, finished: false },
@@ -244,17 +244,17 @@ export class GnaniVoice extends Gnani {
             try {
               yield* reply(turn.signal);
             } catch (err) {
-              if (lifetime.signal.aborted) return;
+              if (lifetime.signal.aborted) break;
               if (!turn.signal.aborted) throw err;
               yield { interrupted: true };
             } finally {
               turn = undefined;
             }
           }
+          if (failure) throw failure;
         } finally {
           reader.releaseLock();
           close();
-          if (failure) throw failure;
         }
       },
       async close() {
