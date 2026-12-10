@@ -56,11 +56,12 @@ export class Prisma {
     };
   }
   connect(
-    options: GnaniRealtimeTranscriptionOptions,
+    options: PrismaOptions &
+      Omit<GnaniRealtimeTranscriptionOptions, "model" | "options">,
   ): ReturnType<GnaniProvider["stt"]["realtime"]["connect"]> {
     return this.provider.stt.realtime.connect({
       ...options,
-      abortSignal: deadline(30 * 60_000, options.abortSignal),
+      abortSignal: deadline(15 * 60_000, options.abortSignal),
     });
   }
 }
