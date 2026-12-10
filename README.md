@@ -46,3 +46,11 @@ for await (const chunk of audio) await playPCM(chunk); // application playback
 ```
 
 Use `await tts.connect(signal)` for a reusable WebSocket. Send a complete phrase with `socket.synthesize(text, options)`, drain its audio stream, then send the next phrase. Close the socket in a finally block. Each request accepts up to 2,048 characters. The exported `voices` catalog is grouped by model. See the [REST, SSE and WebSocket example](scripts/live-timbre.mjs) and [runnable ADK speech tool example](scripts/live-speech-tools.mjs).
+
+## Live ADK voice
+
+Use `new GnaniVoice({transcription: {model: "prisma-v3.0"}, speech: {model: "timbre-v3.0"}, reasoningEffort: "none"})` as the model on a normal LlmAgent. Pass a LiveRequestQueue to Runner.runLive(). Send base64 mono PCM16 with `queue.sendRealtime({mimeType: "audio/pcm;rate=16000", data})`. Send chunks at capture speed. Use `sendActivityEnd()` for an explicit commit, `sendActivityStart()` for interruption, and `close()` to release the connection. On interruption, discard pending playback. Output events carry PCM in inlineData. Finalized transcripts start turns; ADK executes registered tools and stores the conversation. The voice model keeps a per-connection view of that conversation for Evon.
+
+Run `node scripts/live-voice.mjs` for a recorded two-turn voice and tool example on each model generation. Run `node scripts/live-interrupt.mjs` to interrupt playback and verify the next turn. For interactive use, build and run `npm run web -- examples --session-service-uri memory://`, select voice-agent and use the call button. Keep the development server on localhost.
+
+When cancelling a run, close its live request queue as well as stopping playback; this wakes the ADK send loop even if the microphone is silent.

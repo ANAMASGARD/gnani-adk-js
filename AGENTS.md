@@ -10,7 +10,7 @@ Never commit credentials, recordings or signed storage URLs. Load GNANI_API_KEY 
 - [x] Evon v3.5, shared configuration, streaming, tools and structured output.
 - [x] Prisma v2.5 and v3.0 REST, WebSocket and batch.
 - [x] Timbre v2.5 and v3.0 REST, SSE and WebSocket.
-- [ ] ADK speech tools and real-time voice sessions.
+- [x] ADK speech tools and real-time voice sessions.
 - [ ] Unit, integration, real inference and ADK end-to-end checks.
 - [ ] Packed consumers: npm, Yarn, pnpm, Bun and Deno.
 - [ ] Examples, documentation, CI and package release preparation.
@@ -23,3 +23,6 @@ Evon passed the offline runner test and live streaming tool, follow-up and schem
 Prisma REST, WebSocket and batch returned recognizable English transcripts for both models, including v2.5 public-URL input and v3.0 multipart upload. The documented presigned job endpoint returned HTTP 404; its upload contract and credential isolation are covered offline. Prisma documents finalized transcripts and speech-start events, not interim hypotheses. Do not fabricate partial transcripts.
 
 Both Timbre generations returned decodable, audible samples over REST, SSE and WebSocket. The checked catalog has 42 v2.5 and 34 v3.0 voices. The live ADK tool test read a session audio artifact, transcribed it, answered and saved the synthesized reply as a versioned WAV artifact.
+
+ADK 2.5.0 calls BaseLlm.connect from Runner.runLive and passes tool results back to the connection. Use GnaniVoice for this cascade. Recorded two-turn tests passed for both speech generations, with actual ADK tool execution and conversation recall. The CLI and the Chrome web UI completed text turns; the web call button transmitted a virtual microphone recording and received reply PCM. Physical audio devices were not used.
+Live interruption during audio output passed: the same runner session resumed, answered the replacement turn, and emitted no stale audio after acknowledgement.
