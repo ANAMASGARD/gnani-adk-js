@@ -49,14 +49,16 @@ export interface EvonOptions extends GnaniOptions {
 }
 
 export class Gnani extends BaseLlm {
-  static override readonly supportedModels = [/evon-v3\.5/];
+  static override readonly supportedModels = [/^evon-v3\.5$/];
+  readonly #options: EvonOptions;
   constructor(
     model: "evon-v3.5" | { model: string } = "evon-v3.5",
-    readonly options: EvonOptions = {},
+    options: EvonOptions = {},
   ) {
     const name = typeof model === "string" ? model : model.model;
     if (name !== "evon-v3.5") throw new Error("Unsupported Evon model.");
     super({ model: name });
+    this.#options = options;
   }
 
   async *generateContentAsync(
@@ -64,12 +66,12 @@ export class Gnani extends BaseLlm {
     stream = false,
     abortSignal?: AbortSignal,
   ): AsyncGenerator<LlmResponse, void> {
-    const config = settings(this.options);
+    const config = settings(this.#options);
     const body = {
       ...chatRequest(req),
       stream,
       stream_options: stream ? { include_usage: true } : undefined,
-      reasoning_effort: this.options.reasoningEffort,
+      reasoning_effort: this.#options.reasoningEffort,
     };
     const response = await config.request(
       config.baseURL + "/v1/chat/completions",
@@ -80,7 +82,10 @@ export class Gnani extends BaseLlm {
           "content-type": "application/json",
         },
         body: JSON.stringify(body),
-        signal: abortSignal,
+        signal:
+          req.config?.abortSignal && abortSignal
+            ? AbortSignal.any([req.config.abortSignal, abortSignal])
+            : (req.config?.abortSignal ?? abortSignal),
       },
     );
     let text = "",
@@ -145,14 +150,13 @@ export class Gnani extends BaseLlm {
     if (thought) parts.push({ thought: true, text: thought });
     if (text) parts.push({ text });
     for (const { id, name, args } of calls.values()) {
-      if (!name || !id) throw new Error("Incomplete Evon tool call.");
+      if (!name || !id || !args.trim())
+        throw new Error("Incomplete Evon tool call.");
       parts.push({
         functionCall: {
           id,
           name,
-          args: z
-            .record(z.string(), z.unknown())
-            .parse(JSON.parse(args || "{}")),
+          args: z.record(z.string(), z.unknown()).parse(JSON.parse(args)),
         },
       });
     }

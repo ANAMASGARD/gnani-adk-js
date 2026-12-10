@@ -40,7 +40,14 @@ it("scopes credentials to the batch API and rejects signed storage redirects", a
         expect(h.has("x-api-key-id")).toBe(false);
         return new Response(null, { status: 200 });
       }
+      expect(String(url)).toBe("https://api.vachana.ai/stt/v3/batch/v2/jobs");
+      expect(init?.method).toBe("POST");
+      expect(h.get("content-type")).toMatch(/application\/json/);
       expect(h.get("x-api-key-id")).toBe("test");
+      expect(JSON.parse(String(init?.body))).toEqual({
+        config: { model: "prisma-v2.5", language_code: "en-IN" },
+        source: { type: "direct_upload_url", files: [{ filename: "in.wav" }] },
+      });
       return Response.json({
         job_id: "job",
         status: "CREATED",
