@@ -50,4 +50,10 @@ One sequential two-turn run produced the observations below, in milliseconds. Th
 - All live services: `npm run test:e2e:live` after building, with FFmpeg and a server-side Gnani key. The live tests are intentionally excluded from PR runs.
 - CLI: `npx adk run examples/chat-agent/agent.ts --session-service-uri memory://`. Web: `npm run web -- examples --session-service-uri memory://`. Keep unrelated service credentials out of the CLI environment.
 
-The development lockfile audited with zero reported vulnerabilities. Catalog membership was checked against documentation; this exercise did not synthesize every voice, language or audio format. Public npm installation and trusted publishing require an authorized release.
+The development lockfile audited with zero reported vulnerabilities. Catalog membership was checked against documentation; this exercise did not synthesize every voice, language or audio format.
+
+## Public npm release
+
+The [public registry](https://registry.npmjs.org/gnani-adk/0.1.0) served `gnani-adk@0.1.0` under the `latest` tag. Its 54,726-byte tarball matched the tested release byte for byte and passed the registry SHA-512 integrity check. An unauthenticated npm install in an empty project with an empty cache resolved the canonical registry tarball and installed Google ADK 2.5.0.
+
+Fresh npm, Yarn, pnpm, Bun and Deno installations resolved the TypeScript declarations and passed live streaming Evon chat, REST speech and streaming speech round trips. Deno initially declined the new version under its 24-hour minimum dependency age. Its test used a temporary cutoff one second after the verified publication timestamp. No project or global Deno setting changed.
