@@ -9,9 +9,9 @@ export interface VoiceOptions extends EvonOptions {
   speech?: TimbreOptions;
 }
 type Input =
-  | { content: Content; announce: boolean }
+  | { content: Content; announce: boolean; signal: AbortSignal }
   | { partial: string }
-  | { resume: true };
+  | { resume: true; signal: AbortSignal };
 type Session = Awaited<ReturnType<Prisma["connect"]>>;
 
 // A connection belongs to one runLive invocation. ADK sends history on open and
@@ -29,7 +29,7 @@ export class GnaniVoice extends Gnani {
       speech = this.#voice.speech ?? { model: "timbre-v3.0" };
     const generate = this.generateContentAsync.bind(this);
     const history: Content[] = [];
-    let turn: AbortController | undefined,
+    let turn = new AbortController(),
       socket: Session | undefined,
       inputRate: number | undefined,
       lastSegment: string | undefined;
@@ -44,11 +44,15 @@ export class GnaniVoice extends Gnani {
       },
       { highWaterMark: 16 },
     );
+    function interrupt() {
+      turn.abort();
+      turn = new AbortController();
+    }
     function close(error?: unknown) {
       if (lifetime.signal.aborted) return;
       failure = error;
       lifetime.abort();
-      turn?.abort();
+      turn.abort();
       socket?.close();
       if (error) inbox.error(error);
       else inbox.close();
@@ -67,7 +71,7 @@ export class GnaniVoice extends Gnani {
           if (event.type === "error")
             throw new Error("Prisma reported a transcription error.");
           if (event.type === "speech_start") {
-            turn?.abort();
+            interrupt();
             continue;
           }
           if (event.type !== "transcript" || !event.text.trim()) continue;
@@ -77,10 +81,11 @@ export class GnaniVoice extends Gnani {
           }
           if (event.segment_id && event.segment_id === lastSegment) continue;
           lastSegment = event.segment_id;
-          turn?.abort();
+          interrupt();
           put({
             content: { role: "user", parts: [{ text: event.text }] },
             announce: true,
+            signal: turn.signal,
           });
         }
         if (!lifetime.signal.aborted) close(new Error("Prisma disconnected."));
@@ -121,6 +126,7 @@ export class GnaniVoice extends Gnani {
       text: string,
       signal: AbortSignal,
     ): AsyncGenerator<LlmResponse> {
+      signal.throwIfAborted();
       if (
         !text.trim() ||
         request.liveConnectConfig.responseModalities?.every(
@@ -207,13 +213,16 @@ export class GnaniVoice extends Gnani {
             }))
             .filter((c) => c.parts?.length),
         );
-        if (history.at(-1)?.role === "user") put({ resume: true });
+        if (history.at(-1)?.role === "user")
+          put({ resume: true, signal: turn.signal });
       },
       async sendContent(content) {
-        if (!content.parts?.some((p) => p.functionResponse)) turn?.abort();
+        const announce = !content.parts?.some((p) => p.functionResponse);
+        if (announce) interrupt();
         put({
           content,
-          announce: !content.parts?.some((p) => p.functionResponse),
+          announce,
+          signal: turn.signal,
         });
       },
       sendRealtime: audio,
@@ -221,7 +230,7 @@ export class GnaniVoice extends Gnani {
         await socket?.commit();
       },
       async sendActivityStart() {
-        turn?.abort();
+        interrupt();
       },
       async *receive() {
         const reader = inputs.getReader();
@@ -240,15 +249,13 @@ export class GnaniVoice extends Gnani {
               history.push(value.content);
               if (value.announce) yield { content: value.content };
             }
-            turn = new AbortController();
             try {
-              yield* reply(turn.signal);
+              value.signal.throwIfAborted();
+              yield* reply(value.signal);
             } catch (err) {
               if (lifetime.signal.aborted) break;
-              if (!turn.signal.aborted) throw err;
+              if (!value.signal.aborted) throw err;
               yield { interrupted: true };
-            } finally {
-              turn = undefined;
             }
           }
           if (failure) throw failure;

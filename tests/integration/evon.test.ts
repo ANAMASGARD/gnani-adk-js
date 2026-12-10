@@ -3,6 +3,67 @@ import { FunctionTool, InMemoryRunner, LlmAgent } from "@google/adk";
 import { Gnani } from "../../src/index.js";
 import { z } from "zod";
 
+it.each([
+  [0, "none", undefined],
+  [-1, "low", undefined],
+  [256, "low", 256],
+] as const)(
+  "translates ADK thinking budget %i into Evon settings",
+  async (thinkingBudget, effort, budget) => {
+    const model = new Gnani("evon-v3.5", {
+      apiKey: "test",
+      reasoningEffort: "low",
+      fetch: async (_url, init) => {
+        const body = JSON.parse(String(init?.body));
+        expect(body.reasoning_effort).toBe(effort);
+        expect(body.reasoning_budget).toBe(budget);
+        return Response.json({
+          choices: [
+            {
+              message: { content: "answer", reasoning: "internal" },
+              finish_reason: "stop",
+            },
+          ],
+        });
+      },
+    });
+    const { value } = await model
+      .generateContentAsync({
+        contents: [],
+        toolsDict: {},
+        liveConnectConfig: {},
+        config: { thinkingConfig: { thinkingBudget, includeThoughts: false } },
+      })
+      .next();
+    expect(value).toMatchObject({ content: { parts: [{ text: "answer" }] } });
+  },
+);
+
+it("requires an explicit argument object before returning a tool call", async () => {
+  const model = new Gnani("evon-v3.5", {
+    apiKey: "explicit-test-key",
+    fetch: async () =>
+      Response.json({
+        choices: [
+          {
+            message: { tool_calls: [{ id: "one", function: { name: "run" } }] },
+            finish_reason: "tool_calls",
+          },
+        ],
+      }),
+  });
+  expect(JSON.stringify(model)).not.toContain("explicit-test-key");
+  await expect(
+    model
+      .generateContentAsync({
+        contents: [],
+        toolsDict: {},
+        liveConnectConfig: {},
+      })
+      .next(),
+  ).rejects.toThrow("Incomplete Evon tool call");
+});
+
 it("preserves an ADK tool call, result and system instruction across requests", async () => {
   let round = 0;
   const model = new Gnani("evon-v3.5", {

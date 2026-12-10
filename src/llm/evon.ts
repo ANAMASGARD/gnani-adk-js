@@ -49,7 +49,7 @@ export interface EvonOptions extends GnaniOptions {
 }
 
 export class Gnani extends BaseLlm {
-  static override readonly supportedModels = [/evon-v3\.5/];
+  static override readonly supportedModels = [/^evon-v3\.5$/];
   readonly #options: EvonOptions;
   constructor(
     model: "evon-v3.5" | { model: string } = "evon-v3.5",
@@ -67,11 +67,12 @@ export class Gnani extends BaseLlm {
     abortSignal?: AbortSignal,
   ): AsyncGenerator<LlmResponse, void> {
     const config = settings(this.#options);
+    const chat = chatRequest(req);
     const body = {
-      ...chatRequest(req),
+      ...chat,
       stream,
       stream_options: stream ? { include_usage: true } : undefined,
-      reasoning_effort: this.#options.reasoningEffort,
+      reasoning_effort: chat.reasoning_effort ?? this.#options.reasoningEffort,
     };
     const response = await config.request(
       config.baseURL + "/v1/chat/completions",
@@ -105,7 +106,8 @@ export class Gnani extends BaseLlm {
         d = c?.delta ?? c?.message;
       if (c?.finish_reason) finish = c.finish_reason;
       text += d?.content ?? "";
-      thought += d?.reasoning ?? "";
+      if (req.config?.thinkingConfig?.includeThoughts !== false)
+        thought += d?.reasoning ?? "";
       for (const [i, call] of (d?.tool_calls ?? []).entries()) {
         const k = call.index ?? i,
           acc = calls.get(k) ?? { id: "", name: "", args: "" };
@@ -153,14 +155,13 @@ export class Gnani extends BaseLlm {
     if (thought) parts.push({ thought: true, text: thought });
     if (text) parts.push({ text });
     for (const { id, name, args } of calls.values()) {
-      if (!name || !id) throw new Error("Incomplete Evon tool call.");
+      if (!name || !id || !args.trim())
+        throw new Error("Incomplete Evon tool call.");
       parts.push({
         functionCall: {
           id,
           name,
-          args: z
-            .record(z.string(), z.unknown())
-            .parse(JSON.parse(args || "{}")),
+          args: z.record(z.string(), z.unknown()).parse(JSON.parse(args)),
         },
       });
     }

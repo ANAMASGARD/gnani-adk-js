@@ -124,6 +124,13 @@ export function chatRequest({ contents, config = {} }: LlmRequest) {
     throw new Error("Unsupported Evon response MIME type.");
   if (fc?.mode === "ANY" && tools?.length !== 1)
     throw new Error("Required Evon tool choice needs exactly one function.");
+  const budget = config.thinkingConfig?.thinkingBudget;
+  if (
+    budget !== undefined &&
+    (!Number.isInteger(budget) || budget < -1 || budget > 65536)
+  )
+    throw new RangeError("Expected a thinking budget from -1 to 65536.");
+  const level = config.thinkingConfig?.thinkingLevel;
   return {
     model: "evon-v3.5",
     messages,
@@ -142,7 +149,13 @@ export function chatRequest({ contents, config = {} }: LlmRequest) {
     seed: config.seed,
     frequency_penalty: config.frequencyPenalty,
     presence_penalty: config.presencePenalty,
-    reasoning_budget: config.thinkingConfig?.thinkingBudget,
+    reasoning_budget: budget !== undefined && budget > 0 ? budget : undefined,
+    reasoning_effort:
+      budget === 0
+        ? "none"
+        : level && level !== "THINKING_LEVEL_UNSPECIFIED"
+          ? level.toLowerCase()
+          : undefined,
     response_format: output
       ? {
           type: "json_schema",
