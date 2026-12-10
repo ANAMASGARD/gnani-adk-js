@@ -33,3 +33,16 @@ const tool = transcriptionTool(prisma, "current-recording.wav", options);
 Register the tool on an ADK agent after saving audio under that artifact name in its session. Only the transcript and metadata reach the model. Prisma's WebSocket accepts paced mono PCM16 audio, returns transcript events, and supports explicit commit and settings updates. The [working example](scripts/live-prisma.mjs) covers both WebSocket generations and URL and file batch jobs from creation to transcript download. The batch client also exposes list, get, cancel and presigned upload. Poll waits are bounded and accept an abort signal.
 
 The documented large-file presigned job endpoint returned HTTP 404 during live verification. Both ordinary batch input methods completed. Use one of those while presigned job creation is unavailable.
+
+## Timbre speech synthesis
+
+```ts
+import { Timbre } from "gnani-adk";
+const tts = new Timbre();
+const options = { model: "timbre-v3.0", voice: "Arko", language: "en-IN" } as const;
+const wav = await tts.synthesize("Hello!", options);
+const audio = await tts.stream("Hello!", { ...options, outputFormat: "pcm" });
+for await (const chunk of audio) await playPCM(chunk); // application playback
+```
+
+Use `await tts.connect(signal)` for a reusable WebSocket. Send a complete phrase with `socket.synthesize(text, options)`, drain its audio stream, then send the next phrase. Close the socket in a finally block. Each request accepts up to 2,048 characters. The exported `voices` catalog is grouped by model. See the [REST, SSE and WebSocket example](scripts/live-timbre.mjs) and [runnable ADK speech tool example](scripts/live-speech-tools.mjs).
