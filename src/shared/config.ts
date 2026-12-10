@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 export interface GnaniOptions {
   apiKey?: string;
   baseURL?: string;
@@ -52,17 +53,37 @@ export function settings(options: GnaniOptions = {}) {
     const signal =
       init.signal ?? (input instanceof Request ? input.signal : undefined);
     const timeout = AbortSignal.timeout(timeoutMs);
-    const res = await (options.fetch ?? globalThis.fetch)(input, {
-      ...init,
-      headers,
-      redirect: "error",
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    });
-    if (!res.ok) {
+    const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    const get =
+      (
+        init.method ?? (input instanceof Request ? input.method : "GET")
+      ).toUpperCase() === "GET";
+    for (let attempt = 0; ; attempt++) {
+      const res = await (options.fetch ?? globalThis.fetch)(input, {
+        ...init,
+        headers,
+        redirect: "error",
+        signal: deadline,
+      });
+      if (res.ok) return res;
       await res.body?.cancel();
-      throw new GnaniHttpError(res.status, res.headers.get("retry-after"));
+      const retryAfter = res.headers.get("retry-after");
+      if (!get || res.status !== 429 || attempt >= 2)
+        throw new GnaniHttpError(res.status, retryAfter);
+      const ms =
+        retryAfter === null
+          ? NaN
+          : /^\d+$/.test(retryAfter)
+            ? Number(retryAfter) * 1000
+            : Date.parse(retryAfter) - Date.now();
+      const delayMs = Math.max(
+        1000 * 2 ** attempt,
+        Number.isFinite(ms) ? ms : 0,
+      );
+      if (delayMs >= timeoutMs)
+        throw new GnaniHttpError(res.status, retryAfter);
+      await delay(delayMs, undefined, { signal: deadline });
     }
-    return res;
   };
   return { baseURL, key, request, timeoutMs };
 }
