@@ -157,3 +157,35 @@ it("surfaces throttling without retrying billable requests", async () => {
   });
   expect(calls).toBe(1);
 });
+
+it("refuses multimodal input before inference and rejects truncated SSE", async () => {
+  let requests = 0;
+  const model = new Gnani("evon-v3.5", {
+    apiKey: "test",
+    fetch: async () => {
+      requests++;
+      return new Response(
+        'data: {"choices":[{"delta":{"content":"half"}}]}\n\n',
+        { headers: { "content-type": "text/event-stream" } },
+      );
+    },
+  });
+  const req = { contents: [], liveConnectConfig: {}, toolsDict: {} };
+  await expect(
+    model
+      .generateContentAsync({
+        ...req,
+        contents: [
+          {
+            role: "user",
+            parts: [{ inlineData: { mimeType: "audio/wav", data: "AAAA" } }],
+          },
+        ],
+      })
+      .next(),
+  ).rejects.toThrow("only accepts text");
+  expect(requests).toBe(0);
+  await expect(
+    Array.fromAsync(model.generateContentAsync(req, true)),
+  ).rejects.toThrow("before [DONE]");
+});

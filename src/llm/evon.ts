@@ -82,7 +82,10 @@ export class Gnani extends BaseLlm {
           "content-type": "application/json",
         },
         body: JSON.stringify(body),
-        signal: abortSignal,
+        signal:
+          req.config?.abortSignal && abortSignal
+            ? AbortSignal.any([req.config.abortSignal, abortSignal])
+            : (req.config?.abortSignal ?? abortSignal),
       },
     );
     let text = "",
@@ -130,7 +133,10 @@ export class Gnani extends BaseLlm {
           const { value, done } = await reader.read();
           if (done) throw new Error("Evon stream closed before [DONE].");
           if (value.data === "[DONE]") break;
-          const d = consume(JSON.parse(value.data));
+          const payload: unknown = JSON.parse(value.data);
+          if (payload && typeof payload === "object" && "error" in payload)
+            throw new Error("Evon reported an error during streaming.");
+          const d = consume(payload);
           if (d?.content)
             yield {
               content: { role: "model", parts: [{ text: d.content }] },

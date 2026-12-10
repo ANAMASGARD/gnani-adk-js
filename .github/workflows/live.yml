@@ -1,0 +1,22 @@
+name: Live Gnani tests
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: gnani-live-tests
+jobs:
+  inference:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: gnani-live
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm run test:e2e:live
+        env:
+          GNANI_API_KEY: ${{ secrets.GNANI_API_KEY }}

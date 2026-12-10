@@ -41,6 +41,15 @@ function instruction(x: unknown): string {
 }
 
 export function chatRequest({ contents, config = {} }: LlmRequest) {
+  if (
+    config.responseModalities?.some((m) => m !== "TEXT") ||
+    config.speechConfig ||
+    config.imageConfig ||
+    config.safetySettings?.length
+  )
+    throw new Error(
+      "Evon accepts text output and does not support Gemini speech, image or safety settings.",
+    );
   const messages: Record<string, unknown>[] = [];
   if (config.systemInstruction)
     messages.push({
@@ -81,6 +90,11 @@ export function chatRequest({ contents, config = {} }: LlmRequest) {
   }
 
   const fc = config.toolConfig?.functionCallingConfig;
+  if (
+    fc?.mode &&
+    !["AUTO", "ANY", "NONE", "MODE_UNSPECIFIED"].includes(fc.mode)
+  )
+    throw new Error("Unsupported Evon function calling mode.");
   const tools = config.tools?.flatMap((tool) => {
     if (!("functionDeclarations" in tool) || !tool.functionDeclarations)
       throw new Error("Evon supports function declarations only.");

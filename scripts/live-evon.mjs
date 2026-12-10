@@ -86,3 +86,19 @@ assert.deepEqual(JSON.parse(answer(result)), { quantity: 3 });
 console.log(
   "Live ADK tool result, multi-turn streaming and structured output passed.",
 );
+
+// Verify rejection without sending the actual credential.
+const invalid = new Gnani("evon-v3.5", {
+  apiKey: "invalid-test-key",
+  fetch: pacedFetch,
+});
+await assert.rejects(
+  invalid
+    .generateContentAsync({
+      contents: [{ role: "user", parts: [{ text: "Hi" }] }],
+      toolsDict: {},
+      liveConnectConfig: {},
+    })
+    .next(),
+  (e) => [401, 403].includes(e.status),
+);
