@@ -16,7 +16,7 @@ Tests used the published `@google/adk@2.5.0`, matching devtools, `gnani-ai@0.2.2
 
 ## Clean packed consumers
 
-Each consumer installed a local npm tarball in an empty directory, resolved both TypeScript declaration entry points under NodeNext and ran an ADK agent in streaming mode. Live checks included Evon chat, a REST Timbre-to-Prisma round trip and a Timbre SSE-to-Prisma WebSocket round trip. Node consumers also loaded the CommonJS entry point.
+Each consumer installed a local npm tarball in an empty directory, resolved both TypeScript declaration entry points under NodeNext and ran an ADK agent in streaming mode. Live checks included Evon chat, a REST Timbre-to-Prisma round trip and a Timbre SSE-to-Prisma WebSocket round trip. Node consumers also loaded the CommonJS entry point. A separate clean npm consumer used CommonJS for both ADK and this library and passed the same offline and live runner and speech checks.
 
 | Installer    | Runtime used for live checks | Install and imports | Declarations | Live runner and speech |
 | ------------ | ---------------------------- | ------------------- | ------------ | ---------------------- |
