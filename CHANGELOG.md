@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.0
 
 - Use Evon v3.5 in Google ADK 2.5.0 text agents, including streaming, function calls and schema-constrained output.
 - Transcribe with both Prisma generations over REST, WebSocket or batch, and synthesize with both Timbre generations over REST, SSE or WebSocket.

@@ -22,6 +22,6 @@ This independent server-side TypeScript package connects Gnani inference to Goog
 - [x] npm, Yarn, pnpm, Bun and Deno packed-consumer installation, declarations, imports and live execution.
 - [x] CI configuration, runnable examples, packaging and release preparation.
 - [ ] Large-file presigned batch job creation: implemented, HTTP 404 for the official direct request and the adapter with the same accepted credential. PUT and auth isolation tested offline.
-- [ ] Public npm release and installation verification: awaiting explicit authorization.
+- [ ] Public npm release and installation verification: 0.1.0 authorized, pending registry verification.
 
-See [validation](docs/validation.md) for versions, evidence and limits. The ordinary URL and multipart batch flows both completed live. Prisma does not document interim transcript hypotheses. Browser voice was verified with a recorded virtual microphone, not physical hardware. Keep the package private until an authorized maintainer follows the [release procedure](docs/release.md).
+See [validation](docs/validation.md) for versions, evidence and limits. The ordinary URL and multipart batch flows both completed live. Prisma does not document interim transcript hypotheses. Browser voice was verified with a recorded virtual microphone, not physical hardware. An authorized maintainer must follow the [release procedure](docs/release.md).
