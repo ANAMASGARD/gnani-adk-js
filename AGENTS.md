@@ -25,5 +25,6 @@ This independent server-side TypeScript package connects Gnani inference to Goog
 - [x] Published gnani-adk 0.1.0 to public npm and verified fresh registry installs and live ADK execution.
 - [x] Published the shorter README in gnani-adk 0.1.1. Verified the public `latest` tag, README, tarball and a clean npm install with Google ADK 2.5.0.
 - [x] Release 0.1.2 supports ADK 2.5.0 and 2.6.0. All six live suites passed with 2.6.0 in a clean tarball consumer.
+- [x] Published [0.1.2 on npm](https://www.npmjs.com/package/gnani-adk/v/0.1.2) and verified ADK CLI chat, recorded voice and transcription of the spoken reply from a clean npm install with ADK 2.6.0.
 
 See [validation](docs/validation.md) for versions, evidence and limits. The ordinary URL and multipart batch flows both completed live. Prisma does not document interim transcript hypotheses. Browser voice was verified with a recorded virtual microphone, not physical hardware. An authorized maintainer must follow the [release procedure](docs/release.md).

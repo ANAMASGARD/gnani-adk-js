@@ -11,6 +11,12 @@ A fresh npm project installed the release tarball alongside `@google/adk@2.6.0` 
 
 Formatting, lint, type checking, all 20 offline tests and the production build passed. Fresh npm, Yarn, pnpm, Bun and Deno consumers ran the tarball with ADK 2.6.0. A separate npm consumer ran it with ADK 2.5.0. Deno initially held the new ADK release under its 24-hour dependency-age rule. The temporary release test project exempts its explicitly pinned Google ADK dependency.
 
+### Public release verification
+
+On December 11, 2026, npm published [gnani-adk 0.1.2](https://www.npmjs.com/package/gnani-adk/v/0.1.2) under the `latest` tag. The [GitHub release workflow](https://github.com/ANAMASGARD/gnani-adk-js/actions/runs/48726219300) passed its tests and received HTTP 404 on upload. The npm CLI staged the tested tarball, and a maintainer approved it. Both the staged download and the public tarball matched the tested archive byte for byte. The public tarball also matched its registry SHA-512 digest.
+
+An empty npm project with a fresh cache installed `gnani-adk@0.1.2`, `@google/adk@2.6.0` and `@google/adk-devtools@2.6.0` from the public registry. The README agent answered “Paris” through the ADK CLI. In a separate live voice session, Prisma heard the recorded question about Japan, Evon answered and Timbre returned 3.28 seconds of 16 kHz audio. A separate Prisma v3.0 REST request transcribed that audio as “The capital city of Japan is Tokyo, Japan.”
+
 ## Initial release coverage with Google ADK 2.5.0
 
 Tests used the published `@google/adk@2.5.0`, matching devtools, `gnani-ai@0.2.2`, TypeScript 7.0.2 and Vitest 5.1.2. The Gnani documentation MCP search, [API index](https://docs.gnani.ai/llms.txt), [capability matrix](https://docs.gnani.ai/api/introduction/capability-matrix), [voice catalog](https://docs.gnani.ai/api/TTS/available-voices), installed SDK declarations and runner source were checked. The JavaScript SDK calls a model's BaseLlmConnection directly. Its public interface does not require a Python CascadeLive port. Gnani's separate inference MCP server also transcribed the official English WAV with Prisma v3.0 and returned the expected words.
