@@ -59,3 +59,8 @@ jobs:
         with:
           deno-version: v2.9.4
       - run: npm run test:compat -- "${{ matrix.manager }}" gnani-adk-*.tgz
+      - name: Check the tarball with Google ADK 2.5.0
+        if: matrix.manager == 'npm'
+        env:
+          ADK_VERSION: 2.5.0
+        run: npm run test:compat -- npm gnani-adk-*.tgz

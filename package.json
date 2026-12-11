@@ -1,6 +1,6 @@
 {
   "name": "gnani-adk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Gnani AI provider for Google Agent Development Kit",
   "type": "module",
   "author": "Gaurav Chaudhary",
@@ -49,11 +49,11 @@
     "voice-agents"
   ],
   "peerDependencies": {
-    "@google/adk": "2.5.0"
+    "@google/adk": "2.5.0 || 2.6.0"
   },
   "devDependencies": {
-    "@google/adk": "2.5.0",
-    "@google/adk-devtools": "2.5.0",
+    "@google/adk": "2.6.0",
+    "@google/adk-devtools": "2.6.0",
     "@types/node": "^22.20.8",
     "@types/ws": "^8.18.2",
     "oxlint": "^1.97.0",

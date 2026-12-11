@@ -46,7 +46,7 @@ One sequential two-turn run produced the observations below, in milliseconds. Th
 ## Reproduction
 
 - Offline: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`.
-- Distribution: `npm run build`, `npm pack --dry-run`, `npm pack`, then `npm run test:compat -- <manager> gnani-adk-0.1.1.tgz`. Use `--live` after the tarball argument for real inference.
+- Distribution: `npm run build`, `npm pack --dry-run`, `npm pack`, then `npm run test:compat -- <manager> gnani-adk-0.1.2.tgz`. Use `--live` after the tarball argument for real inference.
 - All live services: `npm run test:e2e:live` after building, with FFmpeg and a server-side Gnani key. The live tests are intentionally excluded from PR runs.
 - CLI: `npx adk run examples/chat-agent/agent.ts --session-service-uri memory://`. Web: `npm run web -- examples --session-service-uri memory://`. Keep unrelated service credentials out of the CLI environment.
 

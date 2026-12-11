@@ -1,6 +1,6 @@
 # Gnani for Google ADK
 
-This independent server-side TypeScript package connects Gnani inference to Google's ADK 2.5.0. The ADK runner owns session persistence, function execution and tool results. GnaniVoice implements the public live connection interface. Keep SDK-specific conversion here and reuse the published gnani-ai speech protocols. Use the package root for public exports. Ship ESM and CommonJS with their respective declarations. Use npm, tsdown, Vitest, Oxlint and Prettier. Maintain one development lockfile.
+This independent server-side TypeScript package connects Gnani inference to Google ADK 2.5.0 and 2.6.0. The ADK runner owns session persistence, function execution and tool results. GnaniVoice implements the public live connection interface. Keep SDK-specific conversion here and reuse the published gnani-ai speech protocols. Use the package root for public exports. Ship ESM and CommonJS with their respective declarations. Use npm, tsdown, Vitest, Oxlint and Prettier. Maintain one development lockfile.
 
 ## Engineering rules
 
