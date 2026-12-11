@@ -7,13 +7,13 @@ Use [Gnani AI](https://www.gnani.ai/) with [Google ADK](https://adk.dev/) in Typ
 ## Installation
 
 ```sh
-npm install gnani-adk @google/adk@2.5.0
+npm install gnani-adk @google/adk@2.6.0
 ```
 
 To run the example with the ADK CLI, install the development tools.
 
 ```sh
-npm install --save-dev @google/adk-devtools@2.5.0
+npm install --save-dev @google/adk-devtools@2.6.0
 ```
 
 ## Usage

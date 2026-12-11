@@ -15,7 +15,8 @@ const root = await mkdtemp(join(tmpdir(), "gnani-consumer-")),
 const metadata = JSON.parse(
   await readFile(new URL("../../package.json", import.meta.url), "utf8"),
 );
-const peer = metadata.peerDependencies["@google/adk"];
+const adkVersion =
+  process.env.ADK_VERSION ?? metadata.devDependencies["@google/adk"];
 function run(cmd, args, env = process.env) {
   return new Promise((ok, fail) => {
     const child = spawn(cmd, args, { cwd: root, env, stdio: "inherit" });
@@ -68,6 +69,13 @@ try {
       join(root, ".npmrc"),
       "registry=http://127.0.0.1:" + registry.address().port + "/\n",
     );
+    // Exercise the exact ADK peer on release day in this temporary project.
+    await writeFile(
+      join(root, "deno.json"),
+      JSON.stringify({
+        minimumDependencyAge: { age: "P1D", exclude: ["npm:@google/adk"] },
+      }),
+    );
     spec = metadata.version;
   } else await writeFile(join(root, "package.tgz"), tgz);
   await writeFile(
@@ -77,7 +85,7 @@ try {
       version: "1.0.0",
       private: true,
       type: "module",
-      dependencies: { "gnani-adk": spec, "@google/adk": peer },
+      dependencies: { "gnani-adk": spec, "@google/adk": adkVersion },
     }),
   );
   await copyFile(

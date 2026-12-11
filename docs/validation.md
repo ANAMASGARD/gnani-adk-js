@@ -1,5 +1,18 @@
 # Validation on 11 December 2026
 
+## gnani-adk 0.1.2 with Google ADK 2.6.0
+
+A fresh npm project installed the release tarball alongside `@google/adk@2.6.0` and matching devtools. All six live test scripts passed against that installation.
+
+- Evon v3.5 streamed a multi-turn conversation, used an ADK tool result and returned schema-constrained JSON.
+- Prisma v2.5 and v3.0 recognized the expected words over REST and WebSocket. Public-URL and multipart batch jobs completed.
+- Timbre v2.5 and v3.0 returned non-silent audio over REST, SSE and WebSocket. FFmpeg decoded all six outputs.
+- The ADK speech tools transcribed and synthesized session artifacts. Both speech generations completed two recorded voice turns with a tool call and recall. An interrupted session discarded stale audio and answered its next turn.
+
+Formatting, lint, type checking, all 20 offline tests and the production build passed. Fresh npm, Yarn, pnpm, Bun and Deno consumers ran the tarball with ADK 2.6.0. A separate npm consumer ran it with ADK 2.5.0. Deno initially held the new ADK release under its 24-hour dependency-age rule. The temporary release test project exempts its explicitly pinned Google ADK dependency.
+
+## Initial release coverage with Google ADK 2.5.0
+
 Tests used the published `@google/adk@2.5.0`, matching devtools, `gnani-ai@0.2.2`, TypeScript 7.0.2 and Vitest 5.1.2. The Gnani documentation MCP search, [API index](https://docs.gnani.ai/llms.txt), [capability matrix](https://docs.gnani.ai/api/introduction/capability-matrix), [voice catalog](https://docs.gnani.ai/api/TTS/available-voices), installed SDK declarations and runner source were checked. The JavaScript SDK calls a model's BaseLlmConnection directly. Its public interface does not require a Python CascadeLive port. Gnani's separate inference MCP server also transcribed the official English WAV with Prisma v3.0 and returned the expected words.
 
 | Component            | Live result                                                                                                                                                                                                                      |
@@ -46,7 +59,7 @@ One sequential two-turn run produced the observations below, in milliseconds. Th
 ## Reproduction
 
 - Offline: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`.
-- Distribution: `npm run build`, `npm pack --dry-run`, `npm pack`, then `npm run test:compat -- <manager> gnani-adk-0.1.1.tgz`. Use `--live` after the tarball argument for real inference.
+- Distribution: `npm run build`, `npm pack --dry-run`, `npm pack`, then `npm run test:compat -- <manager> gnani-adk-0.1.2.tgz`. Use `--live` after the tarball argument for real inference.
 - All live services: `npm run test:e2e:live` after building, with FFmpeg and a server-side Gnani key. The live tests are intentionally excluded from PR runs.
 - CLI: `npx adk run examples/chat-agent/agent.ts --session-service-uri memory://`. Web: `npm run web -- examples --session-service-uri memory://`. Keep unrelated service credentials out of the CLI environment.
 

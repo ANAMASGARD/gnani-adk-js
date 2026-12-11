@@ -1,6 +1,6 @@
 # Gnani for Google ADK
 
-This independent server-side TypeScript package connects Gnani inference to Google's ADK 2.5.0. The ADK runner owns session persistence, function execution and tool results. GnaniVoice implements the public live connection interface. Keep SDK-specific conversion here and reuse the published gnani-ai speech protocols. Use the package root for public exports. Ship ESM and CommonJS with their respective declarations. Use npm, tsdown, Vitest, Oxlint and Prettier. Maintain one development lockfile.
+This independent server-side TypeScript package connects Gnani inference to Google ADK 2.5.0 and 2.6.0. The ADK runner owns session persistence, function execution and tool results. GnaniVoice implements the public live connection interface. Keep SDK-specific conversion here and reuse the published gnani-ai speech protocols. Use the package root for public exports. Ship ESM and CommonJS with their respective declarations. Use npm, tsdown, Vitest, Oxlint and Prettier. Maintain one development lockfile.
 
 ## Engineering rules
 
@@ -24,5 +24,6 @@ This independent server-side TypeScript package connects Gnani inference to Goog
 - [ ] Large-file presigned batch job creation: implemented, HTTP 404 for the official direct request and the adapter with the same accepted credential. PUT and auth isolation tested offline.
 - [x] Published gnani-adk 0.1.0 to public npm and verified fresh registry installs and live ADK execution.
 - [x] Published the shorter README in gnani-adk 0.1.1. Verified the public `latest` tag, README, tarball and a clean npm install with Google ADK 2.5.0.
+- [x] Release 0.1.2 supports ADK 2.5.0 and 2.6.0. All six live suites passed with 2.6.0 in a clean tarball consumer.
 
 See [validation](docs/validation.md) for versions, evidence and limits. The ordinary URL and multipart batch flows both completed live. Prisma does not document interim transcript hypotheses. Browser voice was verified with a recorded virtual microphone, not physical hardware. An authorized maintainer must follow the [release procedure](docs/release.md).

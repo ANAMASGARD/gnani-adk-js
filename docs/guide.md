@@ -16,30 +16,30 @@ All 14 model and transport combinations have been exercised live. The additional
 
 ## Other package managers
 
-Install the package and its Google ADK peer with your preferred package manager.
+Install the package and its Google ADK peer with your preferred package manager. Both ADK 2.6.0 and 2.5.0 are supported.
 
 **Yarn**
 
 ```sh
-yarn add gnani-adk @google/adk@2.5.0
+yarn add gnani-adk @google/adk@2.6.0
 ```
 
 **pnpm**
 
 ```sh
-pnpm add gnani-adk @google/adk@2.5.0
+pnpm add gnani-adk @google/adk@2.6.0
 ```
 
 **Bun**
 
 ```sh
-bun add gnani-adk @google/adk@2.5.0
+bun add gnani-adk @google/adk@2.6.0
 ```
 
 **Deno**
 
 ```sh
-deno add npm:gnani-adk npm:@google/adk@2.5.0
+deno add npm:gnani-adk npm:@google/adk@2.6.0
 ```
 
 Set `GNANI_API_KEY` on the server, or pass `apiKey` in the constructor options. No Google or Gemini key is needed. The default host is `https://api.vachana.ai`. Only override `baseURL` with an endpoint you trust. HTTP requests accept cancellation and default to a 60-second timeout. Throttled GETs may retry within that deadline. Inference and job submissions are never automatically replayed.
@@ -136,7 +136,7 @@ npm test
 npm run build
 npm pack --dry-run
 npm pack
-npm run test:compat -- npm gnani-adk-0.1.1.tgz
+npm run test:compat -- npm gnani-adk-0.1.2.tgz
 ```
 
 Replace the manager with `yarn`, `pnpm`, `bun` or `deno` to exercise its clean consumer. Add `--live` to exercise actual chat, REST speech and speech streaming. The pnpm fixture disables optional transitive install scripts. The Deno fixture serves the tarball from an isolated loopback registry. Set a server-side key and install FFmpeg before running `npm run test:e2e:live`. These sequential checks make billable calls. Ordinary tests and PR CI require no credentials.
